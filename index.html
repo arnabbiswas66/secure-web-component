@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web Component Event Example</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    h1 {
+      color: #333;
+    }
+    .listener-section {
+      border: 1px solid #ddd;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 4px;
+    }
+    .listener-section h3 {
+      margin-top: 0;
+      color: #555;
+    }
+    .event-log {
+      background-color: #f9f9f9;
+      padding: 10px;
+      margin: 5px 0;
+      border-left: 3px solid #007bff;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+    }
+    .no-event {
+      color: #999;
+      font-style: italic;
+    }
+    .success {
+      border-left-color: #28a745;
+    }
+    .warning {
+      border-left-color: #ffc107;
+    }
+  </style>
+</head>
+<body>
+  <h1>Web Component Event Communication Demo</h1>
+  
+  <!-- Embedding the web component using custom HTML tag -->
+  <my-component id="myComponent"></my-component>
+  
+  <div class="listener-section">
+    <h3>Direct Component Listener (Works for both bubbling and non-bubbling)</h3>
+    <div id="directLog" class="no-event">No events received yet</div>
+  </div>
+  
+  <div class="listener-section">
+    <h3>Document Listener (Only works for bubbling events)</h3>
+    <div id="documentLog" class="no-event">No events received yet</div>
+  </div>
+  
+  <div class="listener-section">
+    <h3>Callback Method (Most secure approach)</h3>
+    <button onclick="testCallback()">Test Callback Method</button>
+    <div id="callbackLog" class="no-event">No data received yet</div>
+  </div>
+  
+  <!-- Load the web component -->
+  <script src="my-component.js"></script>
+  
+  <script>
+    // Get reference to the web component
+    const component = document.getElementById('myComponent');
+    
+    // Method 1: Listen directly on the component (works for non-bubbling events)
+    component.addEventListener('sensitive-data', (event) => {
+      const logDiv = document.getElementById('directLog');
+      logDiv.className = 'event-log success';
+      logDiv.innerHTML = `
+        <strong>✓ Sensitive Data Received (Direct Listener):</strong><br>
+        ${JSON.stringify(event.detail, null, 2)}
+      `;
+      console.log('Direct listener received sensitive data:', event.detail);
+    });
+    
+    component.addEventListener('normal-data', (event) => {
+      const logDiv = document.getElementById('directLog');
+      logDiv.className = 'event-log success';
+      logDiv.innerHTML = `
+        <strong>✓ Normal Data Received (Direct Listener):</strong><br>
+        ${JSON.stringify(event.detail, null, 2)}
+      `;
+      console.log('Direct listener received normal data:', event.detail);
+    });
+    
+    // Method 2: Listen on document (only works for bubbling events)
+    document.addEventListener('sensitive-data', (event) => {
+      // This will NEVER fire because sensitive-data doesn't bubble
+      const logDiv = document.getElementById('documentLog');
+      logDiv.className = 'event-log success';
+      logDiv.innerHTML = `
+        <strong>Sensitive Data Received (Document Listener):</strong><br>
+        ${JSON.stringify(event.detail, null, 2)}
+      `;
+      console.log('Document listener received sensitive data:', event.detail);
+    });
+    
+    document.addEventListener('normal-data', (event) => {
+      // This WILL fire because normal-data bubbles
+      const logDiv = document.getElementById('documentLog');
+      logDiv.className = 'event-log warning';
+      logDiv.innerHTML = `
+        <strong>⚠ Normal Data Received (Document Listener):</strong><br>
+        ${JSON.stringify(event.detail, null, 2)}<br>
+        <em>Note: Document listener caught this because bubbles=true</em>
+      `;
+      console.log('Document listener received normal data:', event.detail);
+    });
+    
+    // Method 3: Set up secure callback (alternative to events)
+    component.setSecureCallback((data) => {
+      const logDiv = document.getElementById('callbackLog');
+      logDiv.className = 'event-log success';
+      logDiv.innerHTML = `
+        <strong>✓ Data Received via Callback:</strong><br>
+        ${JSON.stringify(data, null, 2)}
+      `;
+      console.log('Callback received:', data);
+    });
+    
+    function testCallback() {
+      component.sendViaCallback();
+    }
+    
+    // Log to show what's happening
+    console.log('Parent page loaded. Listeners attached:');
+    console.log('- Direct listener on component for "sensitive-data" and "normal-data"');
+    console.log('- Document listener for "sensitive-data" and "normal-data"');
+    console.log('- Secure callback registered');
+  </script>
+</body>
+</html>
